@@ -22,6 +22,11 @@ class DynamicFormsAjaxAPI extends AjaxController {
                 || ($client && !isset(Topic::getPublicHelpTopics()[$topic->getId()])))
             Http::response(404, 'No such help topic');
 
+        global $thisclient;
+        global $thisstaff;
+        if ((!$thisclient || !$thisclient->isValid()) && !str_contains($topic->getName(), ' (guest)') && (!$thisstaff || !$thisstaff->isValid()))
+            Http::response(403, 'Forbidden.');
+
         if ($_GET || isset($_SESSION[':form-data'])) {
             if (!is_array($_SESSION[':form-data']))
                 $_SESSION[':form-data'] = array();
